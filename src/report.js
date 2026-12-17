@@ -1,4 +1,4 @@
-import { join } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { escapeMd, writeText } from './utils.js';
 
 export function summarize(results) {
@@ -17,7 +17,7 @@ export function summarize(results) {
   return { counts, verdict, total: results.length };
 }
 
-export function markdownReport(run) {
+export function markdownReport(run, root = process.cwd(), reportDir = root) {
   const icon = { proven: '✅', failed: '❌', unverified: '❓', skipped: '⏭️' };
   const lines = [
     '# Tashev Proof Report',
@@ -31,10 +31,15 @@ export function markdownReport(run) {
   ];
 
   for (const r of run.results) {
+    const links = (r.artifacts || []).map(({ kind, path }) => {
+      const href = relative(reportDir, resolve(root, path)).split(sep).map((part) =>
+        encodeURIComponent(part).replaceAll('(', '%28').replaceAll(')', '%29')).join('/');
+      return '[' + kind + '](' + href + ')';
+    });
     lines.push(
       '| ' + (icon[r.status] || '') + ' ' + r.status.toUpperCase() +
       ' | ' + escapeMd(r.title) +
-      ' | ' + escapeMd(firstLine(r.detail)) + ' |'
+      ' | ' + [escapeMd(firstLine(r.detail)), ...links].join(' ') + ' |'
     );
   }
 
@@ -52,6 +57,6 @@ function firstLine(value) {
 
 export function writeReport(root, run, reportsDir) {
   const file = join(reportsDir, run.id + '.md');
-  writeText(file, markdownReport(run));
+  writeText(file, markdownReport(run, root, reportsDir));
   return file;
 }

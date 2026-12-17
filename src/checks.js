@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { runPlaywright } from './playwright.js';
 import { redact } from './redact.js';
 import { shell, truncate } from './utils.js';
 
@@ -41,6 +42,11 @@ export async function runCriterion(root, criterion, context = {}) {
         return result(base, 'proven', 'Human attestation by ' + attestation.by + ' at ' + attestation.at + '\n' + attestation.note, started);
       }
       return result(base, 'unverified', criterion.instructions || 'Manual evidence required.', started);
+    }
+
+    if (criterion.type === 'playwright') {
+      const { status, detail, artifacts } = runPlaywright(root, criterion, context.evidenceDir);
+      return { ...result(base, status, detail, started), artifacts };
     }
 
     if (criterion.type === 'command') {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Add a Playwright criterion for named project/spec runs with linked screenshots, videos and traces.
+
 ## [0.1.0] - 2026-09-20
 
 ### Added
