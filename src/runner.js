@@ -6,7 +6,7 @@ import { gitSnapshot, changedFilesSince } from './git.js';
 import { criterionImpacted } from './impact.js';
 import { proofPaths } from './paths.js';
 import { ensureDir, idFromNow, nowIso, writeJson, writeText } from './utils.js';
-import { markdownReport, summarize } from './report.js';
+import { writeReport, summarize } from './report.js';
 
 export async function runProof(root, options = {}) {
   const contract = loadContract(root);
@@ -40,7 +40,7 @@ export async function runProof(root, options = {}) {
   const attestations = loadAttestations(root);
 
   for (const criterion of criteria) {
-    const r = await runCriterion(root, criterion, { attestations });
+    const r = await runCriterion(root, criterion, { attestations, evidenceDir });
     results.push(r);
     writeText(join(evidenceDir, r.id + '.txt'), r.detail || '');
   }
@@ -58,7 +58,7 @@ export async function runProof(root, options = {}) {
   };
 
   writeJson(p.latest, run);
-  writeText(join(p.reports, id + '.md'), markdownReport(run));
+  writeReport(root, run, p.reports);
 
   return run;
 }

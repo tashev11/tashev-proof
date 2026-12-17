@@ -750,7 +750,7 @@ The project should remain understandable and composable.
 
 ## v0.2 — richer evidence
 
-- [ ] first-class Playwright adapter
+- [x] [first-class Playwright adapter](docs/CONTRACT.md#playwright)
 - [ ] screenshot / video / trace evidence
 - [ ] GitHub PR report
 - [ ] JUnit output

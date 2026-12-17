@@ -2,6 +2,7 @@ import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs
 import { basename, join } from 'node:path';
 import { discoverChecks, starterCriteria } from './discover.js';
 import { relayTask } from './relay.js';
+import { artifactKinds } from './playwright.js';
 import { proofPaths } from './paths.js';
 import { ensureDir, nowIso, readJson, writeJson } from './utils.js';
 
@@ -69,8 +70,16 @@ export function validateContract(contract) {
     else ids.add(c.id);
 
     if (!c.title) errors.push('criterion title is required for ' + (c.id || '?'));
-    if (!['command', 'file_exists', 'file_contains', 'http', 'manual'].includes(c.type)) {
+    if (!['command', 'file_exists', 'file_contains', 'http', 'manual', 'playwright'].includes(c.type)) {
       errors.push('unsupported criterion type for ' + (c.id || '?') + ': ' + c.type);
+    }
+    if (c.type === 'playwright') {
+      for (const field of ['project', 'spec']) {
+        if (typeof c[field] !== 'string' || !c[field].trim()) errors.push(c.id + ': ' + field + ' is required');
+      }
+      if (c.artifacts !== undefined && (!Array.isArray(c.artifacts) || c.artifacts.some((k) => !artifactKinds.includes(k)))) {
+        errors.push(c.id + ': artifacts must be an array of screenshot, video or trace');
+      }
     }
     if (c.type === 'command' && !c.command) errors.push(c.id + ': command is required');
     if ((c.type === 'file_exists' || c.type === 'file_contains') && !c.path) {
